@@ -35,6 +35,7 @@ export default function App() {
   const selectAll = useBoardStore((s) => s.selectAll);
   const copyToClipboard = useBoardStore((s) => s.copyToClipboard);
   const pasteFromClipboard = useBoardStore((s) => s.pasteFromClipboard);
+  const duplicateSelected = useBoardStore((s) => s.duplicateSelected);
   const fitToContent = useBoardStore((s) => s.fitToContent);
   const removeConnection = useBoardStore((s) => s.removeConnection);
   const setSelectedConnection = useBoardStore((s) => s.setSelectedConnection);
@@ -183,6 +184,14 @@ export default function App() {
         if (inInput) return;
         e.preventDefault();
         pasteFromClipboard();
+        return;
+      }
+
+      // Cmd+D / Ctrl+D — duplicate selected items in place
+      if ((e.metaKey || e.ctrlKey) && e.key === "d") {
+        if (inInput) return;
+        e.preventDefault();
+        duplicateSelected();
         return;
       }
 
@@ -368,7 +377,7 @@ export default function App() {
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [addItem, removeItem, clearSelection, setMode, undo, redo, selectAll, copyToClipboard, pasteFromClipboard, removeConnection, setSelectedConnection, setSearchOpen, fitToContent, setHelpOpen]);
+  }, [addItem, removeItem, clearSelection, setMode, undo, redo, selectAll, copyToClipboard, pasteFromClipboard, duplicateSelected, removeConnection, setSelectedConnection, setSearchOpen, fitToContent, setHelpOpen]);
 
   // ── Auto-save on changes (debounced) ──────────────────────────────────────
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
