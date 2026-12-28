@@ -65,6 +65,7 @@ interface BoardState {
   clipboard: Item[];
   copyToClipboard: (ids: Set<string>) => void;
   pasteFromClipboard: () => void;
+  duplicateSelected: () => void;
 
   // Interaction mode
   mode: "select" | "connect" | "pan";
@@ -278,6 +279,33 @@ export const useBoardStore = create<BoardState>((set, get) => ({
     const OFFSET = 32;
     const maxZ = Math.max(...items.map((it) => it.zIndex), 0);
     const newItems = clipboard.map((it, i) => {
+      const newId = nanoid();
+      return {
+        ...it,
+        id: newId,
+        boardId: board.id,
+        x: it.x + OFFSET,
+        y: it.y + OFFSET,
+        zIndex: maxZ + 1 + i,
+        createdAt: Date.now(),
+        pins: it.pins.map((p) => ({ ...p, id: nanoid(), itemId: newId })),
+      } as Item;
+    });
+    set((s) => ({
+      items: [...s.items, ...newItems],
+      past: pushPast(s.past, snapshot(s)),
+      future: [],
+      selectedIds: new Set(newItems.map((it) => it.id)),
+    }));
+  },
+
+  duplicateSelected: () => {
+    const { selectedIds, items, board } = get();
+    if (selectedIds.size === 0 || !board) return;
+    const OFFSET = 24;
+    const maxZ = Math.max(...items.map((it) => it.zIndex), 0);
+    const sources = items.filter((it) => selectedIds.has(it.id));
+    const newItems = sources.map((it, i) => {
       const newId = nanoid();
       return {
         ...it,
